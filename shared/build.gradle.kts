@@ -18,7 +18,7 @@ kotlin {
         }
     }
     android {
-        namespace = "dev.lucianosantos.bookclub.shared"
+        namespace = "dev.lssoftware.bookclub.shared"
         compileSdk {
             version = release(libs.versions.android.compileSdk.get().toInt()) {
                 minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
@@ -70,6 +70,6 @@ dependencies {
 
 compose.resources {
     publicResClass = false
-    packageOfResClass = "dev.lucianosantos.bookclub.resources"
+    packageOfResClass = "dev.lssoftware.bookclub.resources"
     generateResClass = auto
 }

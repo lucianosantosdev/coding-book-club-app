@@ -1,4 +1,4 @@
-package dev.lucianosantos.bookclub
+package dev.lssoftware.bookclub
 
 import androidx.compose.ui.window.ComposeUIViewController
 

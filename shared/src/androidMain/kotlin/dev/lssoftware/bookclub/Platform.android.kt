@@ -1,4 +1,4 @@
-package dev.lucianosantos.bookclub
+package dev.lssoftware.bookclub
 
 import android.os.Build
 
