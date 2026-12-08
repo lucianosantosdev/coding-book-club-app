@@ -8,7 +8,7 @@ A mobile app (Android & iOS) for organising technical book clubs and helping dev
 - Schedule periodic meetings with links to external video platforms
 - Share code examples, and later run snippets inside the app
 
-**Status:** early planning. The product scope and general architecture are in [CLAUDE.md](CLAUDE.md), and the user stories are in [docs/user-stories.md](docs/user-stories.md) (also tracked as GitHub Issues).
+**Status:** early planning. The product scope and general architecture are in [CLAUDE.md](CLAUDE.md), the system design is in [docs/system-design.md](docs/system-design.md), and the user stories are in [docs/user-stories.md](docs/user-stories.md) (also tracked as GitHub Issues).
 
 ## Tech
 
