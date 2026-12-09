@@ -41,8 +41,19 @@ jobs:
       - name: Run tests (Android host + iOS simulator)
         run: ./gradlew :shared:allTests --continue
 
+      - name: Coverage report and 80% gate (JaCoCo)
+        run: ./gradlew :shared:jacocoTestCoverageVerification
+
       - name: Build Android app
         run: ./gradlew :androidApp:assembleDebug
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: shared/build/reports/jacoco/jacocoTestReport/
+          if-no-files-found: ignore
 
       - name: Upload test reports
         if: failure()
@@ -50,3 +61,26 @@ jobs:
         with:
           name: test-reports
           path: '**/build/reports/tests/'
+
+  sonar:
+    name: sonarcloud
+    needs: tests
+    runs-on: ubuntu-latest
+    # Secrets aren't available to PRs from forks, so SonarCloud only runs for branches in this repo.
+    # The coverage gate still applies to forks through the "tests" job.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history, needed for blame and new-code detection
+
+      - name: Download coverage report
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage
+          path: shared/build/reports/jacoco/jacocoTestReport/
+
+      - name: SonarQube Cloud scan
+        uses: SonarSource/sonarqube-scan-action@v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
