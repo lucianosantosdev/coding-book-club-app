@@ -63,10 +63,8 @@ These are the decisions made so far. They are deliberately high-level; module la
 - **Compose Multiplatform shared UI** for both platforms. `iosApp/` is just the Swift host (`MainViewController`); write SwiftUI there only when a platform need requires it.
 - Material 3 design system with our own theme. Follow platform conventions where they matter (back navigation, share sheets, permissions).
 
-### Code organisation (principles)
-- Layers: **UI → domain → data**. UI is Compose screens plus ViewModels (`androidx.lifecycle` KMP) using **unidirectional data flow** (immutable UI state + events/intents). The domain layer holds models and use cases and has no framework dependencies. The data layer holds repositories over remote (Firebase) and local (cache) sources.
-- Shared by default: put everything in `commonMain` unless it really needs a platform API. Then expose an interface in common and provide platform implementations (`expect`/`actual` or DI-provided).
-- Split into feature modules once features exist. The planned split follows the epics. Until then, the single `:shared` module is fine.
+### Code organisation
+Clean Architecture + MVVM. The rules are in **Development rules** below.
 
 ### Backend: Firebase
 - **Firebase Auth**: email/password, Google, Apple (GitHub later).
@@ -91,7 +89,59 @@ Koin (DI) · Ktor client (HTTP, book API) · kotlinx.coroutines / serialization 
 - **i18n-ready**: all user-facing text goes in Compose resources (`composeResources/values/strings.xml`), with no hardcoded strings. Write `'` and `"` literally in string resources, **never escaped** (`What's New`, not `What\'s New`).
 - **Accessibility**: content descriptions, dynamic type / font scaling, sufficient contrast.
 - **Privacy & safety**: private clubs are invisible to non-members; users can delete their account and data; report/block/moderation are available from MVP.
-- **Testing**: domain and data logic are unit-tested in `commonTest`.
+- **Testing**: TDD with at least 80% coverage (see Development rules).
+
+## Development rules
+
+These rules are **mandatory** for every change, whether a human or Claude writes it. This is an open-source project with outside contributors, so the rules are also in [CONTRIBUTING.md](CONTRIBUTING.md). Keep the two files consistent.
+
+### Clean Architecture
+- Three layers with a strict **dependency rule**: `presentation → domain ← data`. Dependencies always point inward, toward **domain**.
+  - **domain**: entities (the glossary models), **use cases** (one business action each, e.g. `JoinClubUseCase`, exposed as `operator fun invoke`) and **repository interfaces**. Pure Kotlin in `commonMain` only. No Compose, Firebase, Ktor, Android/iOS, or DI framework imports.
+  - **data**: repository implementations, remote and local data sources, DTOs and **mappers** (DTO ↔ domain). DTOs and SDK types never leave this layer.
+  - **presentation**: Compose screens and ViewModels. It calls use cases only, never repositories or data sources directly.
+- Platform APIs (push token, calendar, share, deep links) sit behind interfaces declared in common code, implemented per platform (`expect`/`actual` or DI-provided).
+- Package by **feature, then layer**: `dev.lssoftware.bookclub.<feature>.{domain,data,presentation}`, with shared building blocks in `dev.lssoftware.bookclub.core.*`. Feature names follow the epics (`auth`, `club`, `book`, `progress`, `discussion`, `meeting`, `notification`, `moderation`). Move features into Gradle modules when the architecture ADR decides so.
+- Shared by default: code goes in `commonMain` unless it really needs a platform API.
+
+### MVVM
+- One `ViewModel` per screen (`androidx.lifecycle` KMP). It exposes **one immutable `UiState`** as a `StateFlow`, and the screen reports user actions as **intents/events** through a single entry point (e.g. `onEvent(event)`). Data flows one way: event → ViewModel → use case → new state.
+- **One-off effects** (navigation, snackbars) use a separate `Flow` or `Channel`. They are not part of `UiState`.
+- Composables are **stateless**: they receive state and lambdas, and contain no business logic. Split each screen into a `XxxRoute` (connects the ViewModel) and a `XxxScreen` (pure UI, previewable).
+- ViewModels have no Compose or platform imports and get their dependencies through the constructor, so they can be unit-tested in `commonTest`.
+
+### SOLID
+- **S**: one reason to change per class. Each use case does one action; each ViewModel serves one screen; mappers are kept separate from repositories.
+- **O**: extend behaviour with new implementations (e.g. a new `BookCatalogue` source) rather than adding `when` branches to existing classes.
+- **L**: every implementation of an interface, including test fakes, must honour its contract (same errors, same nullability semantics).
+- **I**: keep interfaces small and client-specific (e.g. `ProgressReader` / `ProgressWriter` rather than one god repository).
+- **D**: higher layers depend on abstractions. Inject everything through constructors; never instantiate data sources or SDK clients inside business code, and never use service locators in domain code.
+
+### TDD
+- Write the failing test first (**red → green → refactor**), for every use case, ViewModel, mapper and repository.
+- A bug fix starts with a test that reproduces the bug.
+- A PR's commits should show tests going in with, or before, the code they cover.
+
+### Unit tests: F.I.R.S.T.
+- **Fast**: milliseconds each. No real network, Firebase, database or `delay`. Use `kotlinx-coroutines-test` (`runTest`, virtual time).
+- **Independent**: no shared mutable state or order dependence. Each test builds its own subject and fakes.
+- **Repeatable**: same result anywhere. Inject `Clock`, dispatchers, ID generators and random sources; never read the system time or timezone directly.
+- **Self-validating**: clear assertions with a pass/fail result, no printing to the console and no manual checks.
+- **Timely**: written before or with the code (TDD), never "later".
+- Prefer **hand-written fakes** over mocking libraries (mocking is limited on Kotlin/Native). Fakes live in `commonTest` next to the interface they fake.
+- Name tests by behaviour with backticks: `` `join fails when invite code is expired`() ``. Structure them as given / when / then.
+- Tests live in `commonTest` (shared logic), `androidHostTest` (Android-only code) and `iosTest` (iOS-only code).
+
+### Coverage
+- Minimum **80% line coverage**, measured on domain, data and presentation logic (ViewModels). Excluded: `@Composable` functions, generated code (`Res`, DI modules), platform entry points (`MainActivity`, `MainViewController`).
+- Tooling: **Kover**. Add it with CI. Until then, PRs report coverage manually. When CI exists it must fail below 80%, and a PR must not lower coverage.
+
+### Git workflow
+- **Never commit or push to `main`.** All changes, including docs, go through a pull request.
+- Start a **new branch from an up-to-date `main`** for each feature/fix: `feature/<issue#>-short-name`, `fix/<issue#>-short-name`, `docs/…`, `chore/…`, `refactor/…`.
+- Commits use [Conventional Commits](https://www.conventionalcommits.org/) (`feat(club): join via invite code`), and each commit is small and focused.
+- Open a PR when the work is ready. The PR must link the issue (`Closes #N`), pass the build and tests, keep coverage ≥ 80%, and update docs (CLAUDE.md, `docs/system-design.md`, `docs/user-stories.md`) when behaviour or architecture changes. Use the PR template.
+- Merge only after review. Prefer squash-merge. Claude does not merge PRs.
 
 ## Open decisions (resolve in the architecture phase, record as ADRs in `docs/adr/`)
 
