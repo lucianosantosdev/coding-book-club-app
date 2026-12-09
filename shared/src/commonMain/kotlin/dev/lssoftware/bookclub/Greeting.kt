@@ -1,9 +1,7 @@
 package dev.lssoftware.bookclub
 
-class Greeting {
-    private val platform = getPlatform()
-
-    fun greet(): String {
-        return sayHello(platform.name)
-    }
+class Greeting(
+    private val platform: Platform = getPlatform(),
+) {
+    fun greet(): String = sayHello(platform.name)
 }

@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    jacoco
 }
 
 kotlin {
@@ -72,4 +73,70 @@ compose.resources {
     publicResClass = false
     packageOfResClass = "dev.lssoftware.bookclub.resources"
     generateResClass = auto
+}
+
+// ---------------------------------------------------------------------------
+// Test coverage (JaCoCo). Measured on the JVM build of the shared code
+// (commonMain + androidMain) through the Android host tests. Kotlin/Native
+// (iOS) code can't be instrumented by JaCoCo. The XML report is what
+// SonarCloud imports (see sonar-project.properties).
+//
+//   ./gradlew :shared:jacocoTestReport                 # HTML + XML report
+//   ./gradlew :shared:jacocoTestCoverageVerification   # fails below 80%
+// ---------------------------------------------------------------------------
+jacoco {
+    toolVersion = libs.versions.jacoco.get()
+}
+
+// Excluded from coverage: UI (composables), platform entry points and
+// generated code. Keep in sync with sonar.coverage.exclusions.
+val coverageExclusions = listOf(
+    "**/AppKt*.class",               // App() composable
+    "**/ComposableSingletons*.class", // compiler-generated composable lambdas
+    "**/*Screen*Kt*.class",          // stateless screens
+    "**/*Platform_android*.class",
+    "**/AndroidPlatform*.class",
+    "**/resources/**",               // generated Compose resources (Res)
+)
+
+val coverageClasses = fileTree(layout.buildDirectory.dir("classes/kotlin/android/main")) {
+    exclude(coverageExclusions)
+}
+val coverageSources = files("src/commonMain/kotlin", "src/androidMain/kotlin")
+val coverageExecutionData = fileTree(layout.buildDirectory) {
+    include("jacoco/testAndroidHostTest.exec")
+}
+
+val jacocoTestReport by tasks.registering(JacocoReport::class) {
+    group = "verification"
+    description = "Generates the JaCoCo coverage report for the shared module."
+    dependsOn("testAndroidHostTest")
+    classDirectories.setFrom(coverageClasses)
+    sourceDirectories.setFrom(coverageSources)
+    executionData.setFrom(coverageExecutionData)
+    reports {
+        xml.required = true
+        html.required = true
+    }
+}
+
+val jacocoTestCoverageVerification by tasks.registering(JacocoCoverageVerification::class) {
+    group = "verification"
+    description = "Fails the build when line coverage is below 80%."
+    dependsOn(jacocoTestReport)
+    classDirectories.setFrom(coverageClasses)
+    sourceDirectories.setFrom(coverageSources)
+    executionData.setFrom(coverageExecutionData)
+    violationRules {
+        rule {
+            limit {
+                counter = "LINE"
+                minimum = "0.80".toBigDecimal()
+            }
+        }
+    }
+}
+
+tasks.named("check") {
+    dependsOn(jacocoTestCoverageVerification)
 }
