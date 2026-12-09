@@ -134,7 +134,11 @@ These rules are **mandatory** for every change, whether a human or Claude writes
 
 ### Coverage
 - Minimum **80% line coverage**, measured on domain, data and presentation logic (ViewModels). Excluded: `@Composable` functions, generated code (`Res`, DI modules), platform entry points (`MainActivity`, `MainViewController`).
-- Tooling: **Kover**. Add it with CI. Until then, PRs report coverage manually. When CI exists it must fail below 80%, and a PR must not lower coverage.
+- Tooling: **JaCoCo** + **[SonarQube Cloud](https://sonarcloud.io/project/overview?id=lucianosantosdev_coding-book-club-app)**.
+  - JaCoCo measures the JVM build of `commonMain` + `androidMain` through the Android host tests (`testAndroidHostTest`). Kotlin/Native (iOS) code can't be measured by JaCoCo, so keep logic out of `iosMain`.
+  - `./gradlew :shared:jacocoTestCoverageVerification` **fails below 80%**. It runs in CI (`tests` job, a required check) and as part of `check`.
+  - SonarCloud imports the JaCoCo XML report and its quality gate requires ≥ 80% coverage on new code. A PR must not lower coverage or fail the quality gate.
+  - The coverage exclusions are listed in `coverageExclusions` in `shared/build.gradle.kts` and must match `sonar.coverage.exclusions` in `sonar-project.properties`.
 
 ### Git workflow
 - **Never commit or push to `main`.** All changes, including docs, go through a pull request.
@@ -142,6 +146,8 @@ These rules are **mandatory** for every change, whether a human or Claude writes
 - Commits use [Conventional Commits](https://www.conventionalcommits.org/) (`feat(club): join via invite code`), and each commit is small and focused.
 - Open a PR when the work is ready. The PR must link the issue (`Closes #N`), pass the build and tests, keep coverage ≥ 80%, and update docs (CLAUDE.md, `docs/system-design.md`, `docs/user-stories.md`) when behaviour or architecture changes. Use the PR template.
 - Merge only after review. Prefer squash-merge. Claude does not merge PRs.
+- `main` is protected: PR required, at least 1 approval (stale approvals are dismissed on new pushes), the `tests` check must pass and the branch must be up to date, conversations must be resolved, no force pushes or deletions, and **admins are included**.
+- CI is `.github/workflows/tests.yml`. Its `tests` job name is the required check, so renaming it means updating the branch protection rule too.
 
 ## Open decisions (resolve in the architecture phase, record as ADRs in `docs/adr/`)
 
@@ -155,7 +161,7 @@ These rules are **mandatory** for every change, whether a human or Claude writes
 8. Markdown + syntax-highlighting approach for KMP.
 9. Code-execution runner (self-hosted Piston vs hosted Judge0 vs other) and its abuse limits.
 10. Analytics / crash reporting (Firebase Analytics + Crashlytics?).
-11. CI (GitHub Actions) and release pipeline.
+11. Release pipeline (CI for tests/coverage/Sonar is in place).
 
 ## Project layout
 
@@ -183,6 +189,10 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -sdk iphonesimulator 
 
 # Tests
 ./gradlew :shared:allTests
+
+# Coverage (HTML in shared/build/reports/jacoco/) and the 80% gate
+./gradlew :shared:jacocoTestReport
+./gradlew :shared:jacocoTestCoverageVerification
 ```
 
 No linter/formatter is configured yet. `kotlin.code.style=official`.

@@ -6,6 +6,9 @@
 ![Kotlin Multiplatform](https://img.shields.io/badge/Kotlin-Multiplatform-7F52FF?logo=kotlin&logoColor=white)
 ![Compose Multiplatform](https://img.shields.io/badge/Compose-Multiplatform-4285F4?logo=jetpackcompose&logoColor=white)
 ![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS-lightgrey)
+[![Tests](https://github.com/lucianosantosdev/coding-book-club-app/actions/workflows/tests.yml/badge.svg)](https://github.com/lucianosantosdev/coding-book-club-app/actions/workflows/tests.yml)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=lucianosantosdev_coding-book-club-app&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=lucianosantosdev_coding-book-club-app)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=lucianosantosdev_coding-book-club-app&metric=coverage)](https://sonarcloud.io/summary/new_code?id=lucianosantosdev_coding-book-club-app)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 ---
@@ -35,7 +38,7 @@ The full backlog, with acceptance criteria, is in [`docs/user-stories.md`](docs/
 - **[Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform.html)**: shared business logic for Android and iOS
 - **[Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/)**: shared UI
 - **Firebase**: Auth, Cloud Firestore, Cloud Functions, Cloud Messaging, Storage
-- **Clean Architecture + MVVM**, SOLID, TDD, with at least 80% test coverage
+- **Clean Architecture + MVVM**, SOLID, TDD, with at least 80% test coverage (JaCoCo + SonarQube Cloud)
 
 ## Architecture
 
@@ -84,6 +87,7 @@ cd coding-book-club-app
 
 ```bash
 ./gradlew :shared:allTests          # all shared tests (Android host + iOS simulator)
+./gradlew :shared:jacocoTestReport  # coverage report → shared/build/reports/jacoco/
 ./gradlew :androidApp:assembleDebug # Android build
 ```
 
@@ -115,7 +119,7 @@ Please follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Roadmap
 
-1. **Foundation**: architecture decisions (ADRs), CI, coverage gate, Firebase setup
+1. **Foundation**: architecture decisions (ADRs), Firebase setup. CI, the coverage gate and SonarCloud are done.
 2. **MVP**: auth, clubs, book & reading plan, progress, discussions, meetings, notifications, moderation
 3. **Later**: book voting, stats, @mentions, running code snippets in a sandbox
 

@@ -27,10 +27,10 @@ Comment on an issue before starting so two people don't work on the same thing.
    ```
 4. Before opening a PR, run:
    ```bash
-   ./gradlew :shared:allTests :androidApp:assembleDebug
+   ./gradlew :shared:allTests :shared:jacocoTestCoverageVerification :androidApp:assembleDebug
    ```
 5. Open a **pull request** to `main`, fill in the template and link the issue (`Closes #12`).
-6. Address the review. PRs are squash-merged by a maintainer after approval.
+6. Address the review. `main` is protected: a PR needs **1 approval**, a passing **`tests`** check, an up-to-date branch and resolved conversations. PRs are squash-merged by a maintainer.
 
 ## Architecture: Clean Architecture + MVVM
 
@@ -90,7 +90,10 @@ Conventions:
 
 ### Coverage
 - At least **80% line coverage** on domain, data and ViewModels. Composables, generated code and platform entry points are excluded.
-- PRs must not lower coverage. It will be measured with **Kover** and enforced in CI. Until CI lands, include the coverage numbers in your PR description.
+- Measured with **JaCoCo**: `./gradlew :shared:jacocoTestReport` (HTML report in `shared/build/reports/jacoco/`). `./gradlew :shared:jacocoTestCoverageVerification` fails below 80%.
+- JaCoCo measures the JVM build of `commonMain` + `androidMain`; iOS (Kotlin/Native) code can't be measured, so keep logic in common code.
+- CI enforces the 80% gate, and **[SonarQube Cloud](https://sonarcloud.io/project/overview?id=lucianosantosdev_coding-book-club-app)** analyses every PR from this repository; its quality gate must pass. PRs from forks don't get the Sonar analysis because GitHub withholds secrets from them, but the JaCoCo gate still applies.
+- PRs must not lower coverage.
 
 ## Style
 
