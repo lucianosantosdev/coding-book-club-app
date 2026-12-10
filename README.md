@@ -81,7 +81,7 @@ cd coding-book-club-app
 
 **iOS**: open `iosApp/iosApp.xcodeproj` in Xcode and run on a simulator, or run the `iosApp` configuration in Android Studio.
 
-> **Firebase:** once Firebase is integrated, you will need your own `google-services.json` / `GoogleService-Info.plist` from a personal Firebase project. These files are never committed. Setup steps will be added to [CONTRIBUTING.md](CONTRIBUTING.md).
+> **Firebase:** the apps need `androidApp/google-services.json` and `iosApp/iosApp/GoogleService-Info.plist`. These files are never committed. See [Firebase setup in CONTRIBUTING.md](CONTRIBUTING.md#firebase-setup).
 
 ### Tests
 
@@ -102,6 +102,7 @@ cd coding-book-club-app
 │       └── iosMain/      # iOS-specific implementations
 ├── androidApp/    # Android application (entry point)
 ├── iosApp/        # iOS application (Xcode host)
+├── firebase/      # Firestore/Storage security rules and indexes
 └── docs/          # user stories, system design, ADRs
 ```
 

@@ -32,6 +32,29 @@ Comment on an issue before starting so two people don't work on the same thing.
 5. Open a **pull request** to `main`, fill in the template and link the issue (`Closes #12`).
 6. Address the review. `main` is protected: a PR needs **1 approval**, a passing **`tests`** check, an up-to-date branch and resolved conversations. PRs are squash-merged by a maintainer.
 
+## Firebase setup
+
+The app uses one production Firebase project. Its config files are **never committed** (they're gitignored):
+`androidApp/google-services.json` and `iosApp/iosApp/GoogleService-Info.plist`.
+
+- **Just building or running the tests:** copy the placeholder. The Android build works, but Firebase calls fail at runtime.
+  ```bash
+  cp androidApp/google-services.json.example androidApp/google-services.json
+  ```
+- **Running the app against a backend:** create your own (free) Firebase project, register an Android app
+  `dev.lssoftware.bookclub` and an iOS app `dev.lssoftware.bookclub`, and download both config files to the paths above.
+  Maintainers can get the production config from the Firebase console.
+- **Local backend:** install the [Firebase CLI](https://firebase.google.com/docs/cli) and run `firebase emulators:start`
+  to start the Auth, Firestore and Storage emulators with the rules in `firebase/`.
+
+Security rules start from **deny-all**. Any feature that reads or writes Firestore/Storage must open access in
+`firebase/*.rules` in the same PR, with role and membership checks.
+
+iOS links the Firebase iOS SDK through the Kotlin Gradle plugin's SwiftPM import (see [ADR-0002](docs/adr/0002-firebase-access-gitlive-sdk.md)).
+The generated `iosApp/KotlinMultiplatformLinkedPackage/` and `.swiftpm-locks/default/swiftImport/` are committed. If a
+Firebase dependency changes and Xcode reports "SwiftPM linkage package not integrated", run the command it prints
+(`:shared:integrateLinkagePackage`) and commit the result.
+
 ## Architecture: Clean Architecture + MVVM
 
 ```

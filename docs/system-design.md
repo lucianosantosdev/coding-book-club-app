@@ -15,7 +15,7 @@ flowchart LR
         ios["iOS app<br/>iosApp host"]
     end
 
-    subgraph Firebase["Firebase — staging / production"]
+    subgraph Firebase["Firebase — production project"]
         auth["Firebase Auth<br/>email · Google · Apple"]
         firestore[("Cloud Firestore<br/>clubs · books · progress<br/>threads · notes · meetings")]
         storage[("Cloud Storage<br/>avatars · covers · attachments")]
@@ -189,8 +189,9 @@ sequenceDiagram
 
 ## 4. Environments
 
-| | Staging | Production |
+| | Local development | Production |
 |---|---|---|
-| Firebase project | `*-staging` | `*-prod` |
-| Config files | `google-services.json` / `GoogleService-Info.plist` per build variant, **not committed** | same |
-| Functions deploy | manual / CI on `main` | CI on release tag |
+| Firebase | Local Emulator Suite (`firebase emulators:start`) | Single project `technical-book-clubs` (no staging) |
+| Config files | contributor's own config, or the placeholder `google-services.json.example` | `google-services.json` / `GoogleService-Info.plist`, **not committed** |
+| Rules & indexes | loaded by the emulators from `firebase/` | `firebase deploy --only firestore,storage` (maintainers) |
+| Functions deploy | emulators | CI on release tag (later) |
