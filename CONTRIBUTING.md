@@ -106,6 +106,7 @@ Conventions:
 If your change alters behaviour or architecture, update the relevant doc in the same PR:
 - [`docs/user-stories.md`](docs/user-stories.md): stories and acceptance criteria
 - [`docs/system-design.md`](docs/system-design.md): diagrams
+- [`docs/adr/`](docs/adr/): architecture decision records. A new architecture decision gets its own ADR (see [how to add one](docs/adr/README.md))
 - [`CLAUDE.md`](CLAUDE.md): architecture decisions and rules
 
 Thank you for contributing! 💜
