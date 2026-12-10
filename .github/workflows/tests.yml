@@ -38,6 +38,11 @@ jobs:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
 
+      # google-services.json isn't committed. CI only builds and runs unit tests (no Firebase calls),
+      # so a placeholder config is enough for the Google services plugin.
+      - name: Placeholder Firebase config
+        run: cp androidApp/google-services.json.example androidApp/google-services.json
+
       - name: Run tests (Android host + iOS simulator)
         run: ./gradlew :shared:allTests --continue
 
