@@ -24,3 +24,13 @@ GoogleService-Info.plist
 *.keystore
 *.jks
 *.p12
+
+# Kotlin SwiftPM import: the resolved lock (swiftImport/) is committed, the checkout cache is not
+.swiftpm-locks/**/swiftPMCheckout/
+
+# Firebase CLI / emulators
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+emulator-data/
