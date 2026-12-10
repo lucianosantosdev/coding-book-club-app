@@ -1,7 +1,7 @@
 # System Design — Technical Book Clubs
 
 High-level view of the system, based on the decisions in [CLAUDE.md](../CLAUDE.md#general-technical-architecture).
-The open decisions there (DI, local DB, Firebase SDK, book API, code runner) are shown as **TBD**. This is the
+Decisions recorded in [ADRs](adr/) are shown by name. The ones still open (local DB, book API, code runner) are shown as **TBD**. This is the
 system shape, not the module design.
 
 ## 1. System context
@@ -78,7 +78,7 @@ flowchart TB
         end
         subgraph Data["Data layer"]
             repoImpl["Repository implementations"]
-            remote["Remote sources<br/>Firebase SDK — TBD · Ktor for book API"]
+            remote["Remote sources<br/>GitLive Firebase SDK · Ktor for book API"]
             local[("Local cache<br/>Firestore offline — Room/SQLDelight TBD")]
         end
         platform["Platform services · expect/actual<br/>push token · calendar · share · deep links"]
